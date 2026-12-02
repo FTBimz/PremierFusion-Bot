@@ -5,6 +5,16 @@ module.exports = {
     once: true,
     execute(client) {
         console.log(`[PremierFusion] Logged in successfully as ${client.user.tag}`);
-        client.user.setActivity('Task Manager', { type: ActivityType.Playing });
+
+        const updateStatus = () => {
+            client.user.setPresence({
+                activities: [{ name: 'Task Manager', type: ActivityType.Playing }],
+                status: 'online',
+            });
+        };
+
+        updateStatus();
+        // Refresh status setiap 10 menit agar tidak hilang saat Discord reconnect
+        setInterval(updateStatus, 10 * 60 * 1000);
     }
 };

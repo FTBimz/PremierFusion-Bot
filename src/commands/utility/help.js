@@ -12,7 +12,7 @@ module.exports = {
         const embed = new EmbedBuilder()
             .setColor('#d8b8ff')
             .setTitle('<:blurple_slash_commands:1570689809947697242> PremierFusion Command Guide')
-            .setDescription('Here is the complete list of **31** commands available in this server:')
+            .setDescription('Here is the complete list of **33** commands available in this server:')
             .addFields(
                 {
                     name: '<a:mod:1546416726084821054> Moderation',
@@ -24,7 +24,8 @@ module.exports = {
                         '`/unmute` - Remove timeout from a member',
                         '`/warn` - Send an official warning to a member DM',
                         '`/purge` - Bulk delete messages (1 to 200)',
-                        '`/addrole` - Assign a role to a member'
+                        '`/addrole` - Assign a role to a member',
+                        '`/mod-log` - Configure moderation logging settings'
                     ].join('\n')
                 },
                 {
