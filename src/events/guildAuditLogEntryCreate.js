@@ -18,17 +18,17 @@ module.exports = {
         // 1. Ban
         if (action === AuditLogEvent.MemberBanAdd) {
             actionTitle = 'Ban';
-            embedColor = '#ed4245';
+            embedColor = '#FF3366';
         }
         // 2. Unban
         else if (action === AuditLogEvent.MemberBanRemove) {
             actionTitle = 'Unban';
-            embedColor = '#2ecc71';
+            embedColor = '#00CC88';
         }
         // 3. Kick
         else if (action === AuditLogEvent.MemberKick) {
             actionTitle = 'Kick';
-            embedColor = '#fee75c';
+            embedColor = '#FFA600';
         }
         // 4. Timeout (Mute / Unmute)
         else if (action === AuditLogEvent.MemberUpdate) {
@@ -37,12 +37,12 @@ module.exports = {
 
             if (timeoutChange.new) {
                 actionTitle = 'Mute';
-                embedColor = '#ed4245';
+                embedColor = '#FF3366';
                 const unixSeconds = Math.floor(new Date(timeoutChange.new).getTime() / 1000);
                 expiresTimestamp = `<t:${unixSeconds}:F>`;
             } else if (timeoutChange.old && !timeoutChange.new) {
                 actionTitle = 'Unmute';
-                embedColor = '#2ecc71';
+                embedColor = '#00CC88';
                 // Jika tidak ada executor atau target sama dengan executor, berarti durasi habis otomatis
                 if (!executor || (target && executor.id === target.id)) {
                     isAutomaticUnmute = true;
@@ -52,7 +52,7 @@ module.exports = {
         // 5. AutoMod Timeout
         else if (action === AuditLogEvent.AutoModerationUserCommunicationDisabled) {
             actionTitle = 'Mute [AutoMod]';
-            embedColor = '#ed4245';
+            embedColor = '#FF3366';
             isAutoMod = true;
         }
 

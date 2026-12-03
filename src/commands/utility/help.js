@@ -12,7 +12,7 @@ module.exports = {
         const embed = new EmbedBuilder()
             .setColor('#d8b8ff')
             .setTitle('<:blurple_slash_commands:1570689809947697242> PremierFusion Command Guide')
-            .setDescription('Here is the complete list of **33** commands available in this server:')
+            .setDescription('Below is the complete list of commands available on this server:')
             .addFields(
                 {
                     name: '<a:mod:1546416726084821054> Moderation',
@@ -37,6 +37,7 @@ module.exports = {
                         '`/trigger` - Custom auto-response triggers',
                         '`/note` - Personal private notes',
                         '`/reaction` - Add an emoji reaction via Message ID',
+                        '`/branding` - Configure server branding settings',
                         '`/afk` - Set your AFK status and message'
                     ].join('\n')
                 },

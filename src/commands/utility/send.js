@@ -1,11 +1,10 @@
-const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 
 module.exports = {
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('send')
         .setDescription('Send a custom text message to current channel')
-        .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
         .addStringOption(opt =>
             opt.setName('message')
                .setDescription('Send a custom text message to current channel')
