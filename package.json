@@ -1,6 +1,6 @@
 {
   "name": "premierfusion-bot",
-  "version": "3.1.0",
+  "version": "3.2.5",
   "description": "PremierFusion Global Multi-Purpose Discord Application",
   "main": "index.js",
   "scripts": {

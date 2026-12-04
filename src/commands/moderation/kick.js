@@ -13,18 +13,29 @@ module.exports = {
         const target = interaction.options.getMember('target');
         const reason = interaction.options.getString('reason') || 'No reason provided';
 
-        if (!target) return interaction.reply({ content: '<:red_tick:1552640233164771338> **Error**: Member not found in this server.', ephemeral: true });
-        if (!target.kickable) return interaction.reply({ content: '<:red_tick:1552640233164771338> **Permission Error**: Cannot kick this user due to role hierarchy.', ephemeral: true });
+        if (!target) {
+            const errorEmbed = new EmbedBuilder()
+                .setColor('#FF3366')
+                .setTitle('<:red_tick:1552640233164771338> Error')
+                .setDescription('Member not found in this server.');
+
+            return interaction.reply({ embeds: [errorEmbed], ephemeral: true });
+        }
+
+        if (!target.kickable) {
+            const permEmbed = new EmbedBuilder()
+                .setColor('#FF3366')
+                .setTitle('<:red_tick:1552640233164771338> Permission Error')
+                .setDescription('Cannot kick this user due to role hierarchy.');
+
+            return interaction.reply({ embeds: [permEmbed], ephemeral: true });
+        }
 
         await target.kick(reason);
         const embed = new EmbedBuilder()
-            .setColor('#d8b8ff')
+            .setColor('#FFA600')
             .setTitle('🚪 Member Kicked')
-            .addFields(
-                { name: 'User', value: `${target.user.tag} (${target.id})` },
-                { name: 'Reason', value: reason },
-                { name: 'Moderator', value: interaction.user.tag }
-            );
+            .setDescription(`Kicked **${target.user.tag}** from the server.\nReason: ${reason}`);
 
         await interaction.reply({ embeds: [embed] });
     }

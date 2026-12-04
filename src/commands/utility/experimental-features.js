@@ -9,8 +9,9 @@ module.exports = {
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
     async execute(interaction) {
-        // Mengakui interaksi secara privat lalu langsung menghapusnya agar output benar-benar kosong
-        await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
-        await interaction.deleteReply();
+        await interaction.reply({
+            content: 'This experimental feature is not available for additional features.',
+            flags: [MessageFlags.Ephemeral]
+        });
     }
 };

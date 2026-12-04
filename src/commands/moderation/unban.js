@@ -14,13 +14,18 @@ module.exports = {
         try {
             await interaction.guild.members.unban(userId);
             const embed = new EmbedBuilder()
-                .setColor('#d8b8ff')
-                .setTitle('🔓 User Unbanned')
+                .setColor('#00CC88')
+                .setTitle('<:green_tick:1552640231239323668> User Unbanned')
                 .setDescription(`Successfully unbanned User ID: **${userId}**`);
 
             await interaction.reply({ embeds: [embed] });
         } catch {
-            await interaction.reply({ content: '<:red_tick:1552640233164771338> **Error**: User ID is not banned or invalid.', ephemeral: true });
+            const errorEmbed = new EmbedBuilder()
+                .setColor('#FF3366')
+                .setTitle('<:red_tick:1552640233164771338> Error')
+                .setDescription('User ID is not banned or invalid.');
+
+            await interaction.reply({ embeds: [errorEmbed], ephemeral: true });
         }
     }
 };

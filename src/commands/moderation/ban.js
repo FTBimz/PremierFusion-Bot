@@ -16,17 +16,18 @@ module.exports = {
         try {
             await interaction.guild.members.ban(user, { reason });
             const embed = new EmbedBuilder()
-                .setColor('#d8b8ff')
+                .setColor('#FF3366')
                 .setTitle('🔨 User Banned')
-                .addFields(
-                    { name: 'User', value: `${user.tag} (${user.id})` },
-                    { name: 'Reason', value: reason },
-                    { name: 'Moderator', value: interaction.user.tag }
-                );
+                .setDescription(`Banned **${user.tag}** from the server.\nReason: ${reason}`);
 
             await interaction.reply({ embeds: [embed] });
         } catch {
-            await interaction.reply({ content: '<:red_tick:1552640233164771338> **Error**: Unable to ban user.', ephemeral: true });
+            const errorEmbed = new EmbedBuilder()
+                .setColor('#FF3366')
+                .setTitle('<:red_tick:1552640233164771338> Error')
+                .setDescription('Unable to ban user.');
+
+            await interaction.reply({ embeds: [errorEmbed], ephemeral: true });
         }
     }
 };
