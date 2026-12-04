@@ -1,4 +1,4 @@
-[readme.md](https://github.com/user-attachments/files/34809280/readme.md)
+[premierfusion-readme.md](https://github.com/user-attachments/files/34809280/readme.md)
 # PremierFusion Bot
 
 PremierFusion is a multi-purpose Discord bot built with Node.js and Discord.js v14, featuring a complete set of moderation tools, management utilities, information queries, fun commands, web search integration, and an advanced AFK system.
