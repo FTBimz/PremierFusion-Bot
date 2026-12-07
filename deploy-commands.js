@@ -17,7 +17,7 @@ function readCommands(dir) {
         const stat = fs.lstatSync(filePath);
         if (stat.isDirectory()) {
             readCommands(filePath);
-        } else if (file.endsWith('.js')) {
+        } else if (file.endsWith('.js') || file.endsWith('.ts')) {
             const command = require(filePath);
             if ('data' in command && 'execute' in command) {
                 commands.push(command.data.toJSON());

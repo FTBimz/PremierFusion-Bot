@@ -16,7 +16,7 @@ module.exports = {
                 iconURL: botUser.displayAvatarURL()
             })
             .setTitle('About')
-            .setDescription('**PremierFusion - v3.2.5**\nPremierFusion is a multi-purpose Discord bot designed for server management, automated utilities, ticket systems, and interactive tools.')
+            .setDescription('**PremierFusion - v3.6.0**\nPremierFusion is a multi-purpose Discord bot designed for server management, automated utilities, ticket systems, and interactive tools.')
             .addFields(
                 {
                     name: 'Social Media:',
@@ -32,7 +32,7 @@ module.exports = {
                 }
             )
             .setFooter({
-                text: 'Created on 6 Jul 2026 | Built with Node.js & JavaScript from Indonesia 🇮🇩'
+                text: 'Created on 6 Jul 2026 | Built with Node.js, JavaScript, & TypeScript from Indonesia 🇮🇩'
             });
 
         const row = new ActionRowBuilder().addComponents(

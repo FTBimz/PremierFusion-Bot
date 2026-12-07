@@ -1,6 +1,6 @@
 {
   "name": "premierfusion-bot",
-  "version": "3.2.5",
+  "version": "3.6.0",
   "description": "PremierFusion Global Multi-Purpose Discord Application",
   "main": "index.js",
   "scripts": {
@@ -10,6 +10,19 @@
   "dependencies": {
     "axios": "^1.7.0",
     "discord.js": "^14.16.0",
-    "dotenv": "^16.4.5"
+    "dotenv": "^16.4.5",
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.1",
+    "pdf-parse": "^2.4.5",
+    "tesseract.js": "^7.0.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }

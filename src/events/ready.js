@@ -8,7 +8,13 @@ module.exports = {
 
         const updateStatus = () => {
             client.user.setPresence({
-                activities: [{ name: 'Task Manager', type: ActivityType.Playing }],
+                activities: [
+                    {
+                        name: 'Back to Business',
+                        state: 'Back to Business',
+                        type: ActivityType.Custom,
+                    },
+                ],
                 status: 'online',
             });
         };

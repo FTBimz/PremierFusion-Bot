@@ -26,7 +26,7 @@ if (fs.existsSync(commandsPath)) {
     for (const folder of commandFolders) {
         const folderPath = path.join(commandsPath, folder);
         if (fs.lstatSync(folderPath).isDirectory()) {
-            const commandFiles = fs.readdirSync(folderPath).filter(file => file.endsWith('.js'));
+            const commandFiles = fs.readdirSync(folderPath).filter(file => file.endsWith('.js') || file.endsWith('.ts'));
             for (const file of commandFiles) {
                 const filePath = path.join(folderPath, file);
                 const command = require(filePath);
@@ -41,7 +41,7 @@ if (fs.existsSync(commandsPath)) {
 // Load Events
 const eventsPath = path.join(__dirname, 'src', 'events');
 if (fs.existsSync(eventsPath)) {
-    const eventFiles = fs.readdirSync(eventsPath).filter(file => file.endsWith('.js'));
+    const eventFiles = fs.readdirSync(eventsPath).filter(file => file.endsWith('.js') || file.endsWith('.ts'));
     for (const file of eventFiles) {
         const filePath = path.join(eventsPath, file);
         const event = require(filePath);
