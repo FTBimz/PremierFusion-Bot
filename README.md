@@ -18,7 +18,7 @@
 
   <p>
     <!-- Ganti placeholder link (YOUR_BOT_ID, YOUR_INVITE_CODE, YOUR_PAYPAL_USERNAME) dengan link aslimu -->
-    <a href="https://top.gg/bot/1523606198241333319P" target="_blank">
+    <a href="https://top.gg/bot/1523606198241333319/vote" target="_blank">
       <img src="https://img.shields.io/badge/Vote_on-Top.gg-FF3366?style=for-the-badge&logo=discord&logoColor=white" alt="Vote on Top.gg" />
     </a>
     <a href="https://discord.gg/AwYnSzUE9P" target="_blank">
