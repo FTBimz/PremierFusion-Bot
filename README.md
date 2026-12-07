@@ -11,22 +11,15 @@
 
   <!-- Version & Action Badges -->
   <p>
-    <img src="https://img.shields.io/badge/Version-v3.6.0-5865F2?style=for-the-badge&logo=github&logoColor=white" alt="Bot Version v3.6.0" />
-    <img src="https://img.shields.io/badge/Discord.js-v14-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord.js v14" />
-    <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Version-v3.6.0-5865F2?style=flat&logo=github&logoColor=white" height="28" alt="Bot Version v3.6.0" />
+    <img src="https://img.shields.io/badge/Discord.js-v14-5865F2?style=flat&logo=discord&logoColor=white" height="28" alt="Discord.js v14" />
+    <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat&logo=typescript&logoColor=white" height="28" alt="TypeScript" />
   </p>
 
   <p>
-    <!-- Ganti placeholder link (YOUR_BOT_ID, YOUR_INVITE_CODE, YOUR_PAYPAL_USERNAME) dengan link aslimu -->
-    <a href="https://top.gg/bot/1523606198241333319/vote" target="_blank">
-      <img src="https://img.shields.io/badge/Vote_on-Top.gg-FF3366?style=for-the-badge&logo=discord&logoColor=white" alt="Vote on Top.gg" />
-    </a>
-    <a href="https://discord.gg/AwYnSzUE9P" target="_blank">
-      <img src="https://img.shields.io/badge/Support-Discord_Server-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join Discord Server" />
-    </a>
-    <a href="https://www.paypal.com/paypalme/bimamauluta" target="_blank">
-      <img src="https://img.shields.io/badge/Donate-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Support via PayPal" />
-    </a>
+    <a href="https://top.gg/bot/1523606198241333319/vote" target="_blank"><img src="https://img.shields.io/badge/Vote_on-Top.gg-FF3366?style=flat&logo=discord&logoColor=white" height="28" alt="Vote on Top.gg" /></a>
+    <a href="https://discord.gg/AwYnSzUE9P" target="_blank"><img src="https://img.shields.io/badge/Support-Discord_Server-5865F2?style=flat&logo=discord&logoColor=white" height="28" alt="Join Discord Server" /></a>
+    <a href="https://www.paypal.com/paypalme/bimamauluta" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-00457C?style=flat&logo=paypal&logoColor=white" height="28" alt="Support via PayPal" /></a>
   </p>
 
 </div>
