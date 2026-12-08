@@ -16,7 +16,7 @@ module.exports = {
                 iconURL: botUser.displayAvatarURL()
             })
             .setTitle('About')
-            .setDescription('**PremierFusion - v3.6.0**\nPremierFusion is a multi-purpose Discord bot designed for server management, automated utilities, ticket systems, and interactive tools.')
+            .setDescription('**PremierFusion - v3.6.5**\nPremierFusion is a multi-purpose Discord bot designed for server management, automated utilities, ticket systems, and interactive tools.')
             .addFields(
                 {
                     name: 'Social Media:',

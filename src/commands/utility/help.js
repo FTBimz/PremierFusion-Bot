@@ -62,9 +62,10 @@ module.exports = {
                     '`/giveaway` - Giveaway management system',
                     '`/dice` - Roll a dice',
                     '`/8ball` - Ask the Magic 8-Ball a question',
-                    '`/ask` - Ask AI a quick text question (no memory)',
+                    '`/ask` - Ask AI a question or analyze files/links',
+                    '`/attachment` - Toggle AI attachment processing in chat',
                     '`/reset` - Clear your 15-minute AI conversation memory',
-                    '`@Mention` / `Reply` - Chat with AI & analyze links'
+                    '`@Mention` / `Reply` - Chat with AI & analyze links/files'
                 ].join('\n')
             },
             {
@@ -99,9 +100,7 @@ module.exports = {
             return new EmbedBuilder()
                 .setColor('#d8b8ff')
                 .setTitle('<:blurple_slash_commands:1570689809947697242> PremierFusion Command Guide')
-                .setDescription(
-                    `Below is the complete list of commands available on this server (**${currentFields.length}/${ITEMS_PER_PAGE}** categories):`
-                )
+                .setDescription('Below is the complete list of commands available on this server:')
                 .addFields(currentFields)
                 .setFooter({
                     text: `Page ${page + 1}/${totalPages} • Use / (slash) to view command options.`,
