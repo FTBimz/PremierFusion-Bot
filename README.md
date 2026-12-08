@@ -17,7 +17,7 @@
   </p>
 
   <p>
-    <a href="https://top.gg/bot/1523606198241333319/vote" target="_blank"><img src="https://img.shields.io/badge/Vote_on-Top.gg-FF3366?style=flat&logo=discord&logoColor=white" height="28" alt="Vote on Top.gg" /></a>
+    <a href="https://top.gg/bot/1523606198241333319/vote" target="_blank"><img src="https://img.shields.io/badge/Vote_on-Top.gg-FF3366?style=flat&logo=discord&logoColor=white" height="28" alt="Vote onTop.gg" /></a>
     <a href="https://discord.gg/AwYnSzUE9P" target="_blank"><img src="https://img.shields.io/badge/Support-Discord_Server-5865F2?style=flat&logo=discord&logoColor=white" height="28" alt="Join Discord Server" /></a>
     <a href="https://www.paypal.com/paypalme/bimamauluta" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-00457C?style=flat&logo=paypal&logoColor=white" height="28" alt="Support via PayPal" /></a>
   </p>
