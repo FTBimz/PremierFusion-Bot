@@ -11,7 +11,7 @@
 
   <!-- Version & Action Badges -->
   <p>
-    <img src="https://img.shields.io/badge/Version-v3.6.0-5865F2?style=flat&logo=github&logoColor=white" height="28" alt="Bot Version v3.6.0" />
+    <img src="https://img.shields.io/badge/Version-v3.6.5-5865F2?style=flat&logo=github&logoColor=white" height="28" alt="Bot Version v3.6.5" />
     <img src="https://img.shields.io/badge/Discord.js-v14-5865F2?style=flat&logo=discord&logoColor=white" height="28" alt="Discord.js v14" />
     <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat&logo=typescript&logoColor=white" height="28" alt="TypeScript" />
   </p>
