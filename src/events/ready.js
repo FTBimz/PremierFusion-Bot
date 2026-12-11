@@ -11,8 +11,7 @@ module.exports = {
                 activities: [
                     {
                         name: 'Back to Business',
-                        state: 'Back to Business',
-                        type: ActivityType.Custom,
+                        type: ActivityType.Playing,
                     },
                 ],
                 status: 'online',

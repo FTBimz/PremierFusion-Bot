@@ -1,10 +1,10 @@
 {
   "name": "premierfusion-bot",
-  "version": "3.6.5",
+  "version": "3.7.5",
   "description": "PremierFusion Global Multi-Purpose Discord Application",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js",
+    "start": "npx tsx index.js",
     "deploy": "node deploy-commands.js"
   },
   "dependencies": {

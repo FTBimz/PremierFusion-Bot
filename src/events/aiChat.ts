@@ -40,7 +40,7 @@ module.exports = {
       .replace(new RegExp(`<@!?${botId}>`, 'g'), '')
       .trim();
 
-    const chatAttachmentsAllowed = isChatAttachmentEnabled(message.guildId);
+    const chatAttachmentsAllowed = isChatAttachmentEnabled(message.guildId, message.channelId);
 
     const directAttachments = chatAttachmentsAllowed
       ? Array.from(message.attachments.values())

@@ -3,7 +3,6 @@ import path from 'path';
 import mammoth from 'mammoth';
 import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
-import Tesseract from 'tesseract.js';
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
@@ -26,6 +25,7 @@ const sessions = new Map<string, UserSession>();
 const SESSION_TIMEOUT_MS = 15 * 60 * 1000;
 const TEMP_DIR = path.join(process.cwd(), 'temp_uploads');
 const SETTINGS_FILE = path.join(process.cwd(), 'data', 'attachmentSettings.json');
+const MAX_CHANNELS_PER_GUILD = 2;
 
 // Bersihkan sisa file di temp_uploads setiap kali bot baru dinyalakan
 if (fs.existsSync(TEMP_DIR)) {
@@ -55,27 +55,93 @@ const SYSTEM_PROMPT = [
   'Keep responses concise and strictly under 1500 characters so they never get truncated, never use HTML tags like <br>, and never repeat sentences or loop text.',
 ].join(' ');
 
-function readAttachmentSettings(): Record<string, boolean> {
+function readAttachmentSettings(): Record<string, string[]> {
   try {
     if (!fs.existsSync(SETTINGS_FILE)) return {};
-    return JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf-8'));
+    const parsed = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf-8'));
+    if (!parsed || typeof parsed !== 'object') return {};
+
+    const sanitized: Record<string, string[]> = {};
+    for (const [guildId, value] of Object.entries(parsed)) {
+      if (Array.isArray(value)) {
+        sanitized[guildId] = value.filter((id): id is string => typeof id === 'string');
+      }
+    }
+    return sanitized;
   } catch {
     return {};
   }
 }
 
-export function isChatAttachmentEnabled(guildId?: string | null): boolean {
-  if (!guildId) return false;
-  const settings = readAttachmentSettings();
-  return settings[guildId] === true;
-}
-
-export function setChatAttachmentEnabled(guildId: string, enabled: boolean): void {
+function writeAttachmentSettings(settings: Record<string, string[]>): void {
   const dir = path.dirname(SETTINGS_FILE);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  const settings = readAttachmentSettings();
-  settings[guildId] = enabled;
   fs.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2), 'utf-8');
+}
+
+export function isChatAttachmentEnabled(
+  guildId?: string | null,
+  channelId?: string | null
+): boolean {
+  if (!guildId || !channelId) return false;
+  const settings = readAttachmentSettings();
+  const channels = settings[guildId];
+  return Array.isArray(channels) && channels.includes(channelId);
+}
+
+export function setChatAttachmentEnabled(
+  guildId: string,
+  channelId: string,
+  enabled: boolean
+): {
+  success: boolean;
+  activeChannels: string[];
+  maxLimit: number;
+} {
+  const settings = readAttachmentSettings();
+  const currentChannels = settings[guildId] ?? [];
+
+  if (enabled) {
+    if (currentChannels.includes(channelId)) {
+      return {
+        success: true,
+        activeChannels: currentChannels,
+        maxLimit: MAX_CHANNELS_PER_GUILD,
+      };
+    }
+
+    if (currentChannels.length >= MAX_CHANNELS_PER_GUILD) {
+      return {
+        success: false,
+        activeChannels: currentChannels,
+        maxLimit: MAX_CHANNELS_PER_GUILD,
+      };
+    }
+
+    const updatedChannels = [...currentChannels, channelId];
+    settings[guildId] = updatedChannels;
+    writeAttachmentSettings(settings);
+
+    return {
+      success: true,
+      activeChannels: updatedChannels,
+      maxLimit: MAX_CHANNELS_PER_GUILD,
+    };
+  } else {
+    const updatedChannels = currentChannels.filter((id) => id !== channelId);
+    if (updatedChannels.length > 0) {
+      settings[guildId] = updatedChannels;
+    } else {
+      delete settings[guildId];
+    }
+    writeAttachmentSettings(settings);
+
+    return {
+      success: true,
+      activeChannels: updatedChannels,
+      maxLimit: MAX_CHANNELS_PER_GUILD,
+    };
+  }
 }
 
 export function formatDiscordOutput(
@@ -128,11 +194,15 @@ export async function getGroqModels(apiKey: string) {
     allModels.find((id) => id.includes('gpt')) ||
     'openai/gpt-oss-120b';
 
+  const preferredVision = [
+    'qwen/qwen3.8-27b',
+    'meta-models/muse-spark-open',
+  ];
   cachedVisionModel =
-    allModels.find((id) => id.includes('llama-4-scout')) ||
-    allModels.find((id) => id.includes('llama-4')) ||
+    preferredVision.find((id) => allModels.includes(id)) ||
+    allModels.find((id) => id.includes('qwen3.8')) ||
     allModels.find((id) => id.includes('vision')) ||
-    null;
+    'qwen/qwen3.8-27b';
 
   cachedWhisperModel =
     allModels.find((id) => id.includes('whisper-large-v3-turbo')) ||
@@ -251,27 +321,6 @@ async function transcribeAudioWithGroq(
   return data.text?.trim() || '(No speech detected in audio)';
 }
 
-async function extractImageContextWithOcr(
-  tempPath: string,
-  att: DiscordAttachmentInput
-): Promise<string> {
-  let ocrText = '';
-  try {
-    const result = await Tesseract.recognize(tempPath, 'eng+ind');
-    ocrText = result.data?.text?.replace(/\s+/g, ' ').trim() || '';
-  } catch {
-    ocrText = '';
-  }
-
-  const sizeKb = (att.size / 1024).toFixed(1);
-  return [
-    `[Attached Image: ${att.name} | Type: ${att.contentType || 'image'} | Size: ${sizeKb} KB]`,
-    ocrText
-      ? `Detected Text (OCR) inside image: "${ocrText.slice(0, 3000)}"`
-      : 'Detected Text (OCR) inside image: (No readable text found; this appears to be a photo, artwork, or graphic without text).',
-  ].join('\n');
-}
-
 async function describeImagesWithGroq(
   apiKey: string,
   visionModel: string,
@@ -306,6 +355,7 @@ async function describeImagesWithGroq(
   });
 
   if (!res.ok) {
+    cachedVisionModel = undefined;
     throw new Error(`Image analysis failed (${res.status}).`);
   }
 
@@ -375,25 +425,22 @@ export async function processAttachments(attachments: DiscordAttachmentInput[]):
   }
 
   if (imageItems.length > 0) {
-    if (visionModel) {
-      const imageDataUrls = await Promise.all(
-        imageItems.map(async ({ tempPath, att }) => {
-          const buf = await fs.promises.readFile(tempPath);
-          const ext = path.extname(att.name).toLowerCase().replace('.', '');
-          const mime = att.contentType || `image/${ext}`;
-          return `data:${mime};base64,${buf.toString('base64')}`;
-        })
-      );
-      const visualDescription = await describeImagesWithGroq(apiKey, visionModel, imageDataUrls);
-      extractedSections.unshift(
-        `[Attached Image Analysis (${imageItems.length} image(s))]\n${visualDescription}`
-      );
-    } else {
-      const ocrResults = await Promise.all(
-        imageItems.map(({ tempPath, att }) => extractImageContextWithOcr(tempPath, att))
-      );
-      extractedSections.unshift(ocrResults.join('\n\n'));
+    if (!visionModel) {
+      throw new Error('No vision model is available on Groq right now to analyze images.');
     }
+
+    const imageDataUrls = await Promise.all(
+      imageItems.map(async ({ tempPath, att }) => {
+        const buf = await fs.promises.readFile(tempPath);
+        const ext = path.extname(att.name).toLowerCase().replace('.', '');
+        const mime = att.contentType || `image/${ext}`;
+        return `data:${mime};base64,${buf.toString('base64')}`;
+      })
+    );
+    const visualDescription = await describeImagesWithGroq(apiKey, visionModel, imageDataUrls);
+    extractedSections.unshift(
+      `[Attached Image Analysis (${imageItems.length} image(s))]\n${visualDescription}`
+    );
   }
 
   return extractedSections.join('\n\n');
