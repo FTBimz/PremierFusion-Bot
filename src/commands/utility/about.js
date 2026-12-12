@@ -20,7 +20,7 @@ module.exports = {
             .addFields(
                 {
                     name: 'Social Media:',
-                    value: '<:youtube:1570690779423313993> [PremierPro](https://www.youtube.com/@XPremierPro)\n<:instagram:1570691672420122635> [@bimamauluta](https://www.instagram.com/bimamauluta?igsh=MW4yYnpyMTlhNnNjbw==)\n<:tiktok:1570690759718600764> [@premier_pro](https://www.tiktok.com/@premier_pro?_r=1&_t=ZS-97wXQhPNoRt)\n<a:discord_animated:1565881272637591672> **Support:** [Fusion Pro](https://discord.gg/AwYnSzUE9P)'
+                    value: '<:youtube:1570690779423313993> [PremierPro](https://www.youtube.com/channel/UCa1P_LAq4FA5OQOW1UFoZ7A)\n<:instagram:1570691672420122635> [@bimamauluta](https://www.instagram.com/bimamauluta?igsh=MW4yYnpyMTlhNnNjbw==)\n<:tiktok:1570690759718600764> [@premier_pro](https://www.tiktok.com/@premier_pro?_r=1&_t=ZS-97wXQhPNoRt)\n<a:discord_animated:1565881272637591672> **Support:** [Fusion Pro](https://discord.gg/AwYnSzUE9P)'
                 },
                 {
                     name: 'Support Us:',
