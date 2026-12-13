@@ -1,10 +1,12 @@
-const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags, InteractionContextType } = require('discord.js');
 
 module.exports = {
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('delete')
         .setDescription('Delete a message manually using Message ID or Message Link')
+        .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+        .setContexts(InteractionContextType.Guild, InteractionContextType.BotDM)
         .addStringOption(opt =>
             opt.setName('message_id')
                .setDescription('The Message ID or Message Link to delete')
@@ -25,21 +27,21 @@ module.exports = {
 
             const isBotMessage = targetMessage.author.id === interaction.client.user.id;
 
-            // Jika di dalam DM, bot hanya boleh menghapus pesannya sendiri
+            // 1. Jika di dalam DM: bot hanya boleh menghapus pesannya sendiri
             if (!interaction.guild && !isBotMessage) {
                 return await interaction.editReply({
                     content: '<:red_tick:1552640233164771338> **Failed to delete message**: In Direct Messages, I can only delete messages sent by PremierFusion.'
                 });
             }
 
-            // Jika di dalam Server dan bukan pesan bot sendiri, cek izin ManageMessages
-            if (interaction.guild && !isBotMessage) {
+            // 2. Jika di dalam Server: wajib Moderator (ManageMessages) untuk SEMUA pesan (termasuk pesan bot)
+            if (interaction.guild) {
                 const userHasPerm = interaction.memberPermissions?.has(PermissionFlagsBits.ManageMessages);
                 const botHasPerm = interaction.guild.members.me?.permissionsIn(channel).has(PermissionFlagsBits.ManageMessages);
 
                 if (!userHasPerm || !botHasPerm) {
                     return await interaction.editReply({
-                        content: '<:red_tick:1552640233164771338> **Failed to delete message**: You and the bot need the **Manage Messages** permission to delete other users\' messages.'
+                        content: '<:red_tick:1552640233164771338> **Failed to delete message**: In a server, only moderators with the **Manage Messages** permission can use this command.'
                     });
                 }
             }
