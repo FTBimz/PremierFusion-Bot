@@ -1,12 +1,12 @@
-import {
+import type { ChatInputCommandInteraction } from 'discord.js';
+const {
   SlashCommandBuilder,
-  ChatInputCommandInteraction,
   EmbedBuilder,
   PermissionFlagsBits,
   MessageFlags,
   ChannelType,
-} from 'discord.js';
-import { setChatAttachmentEnabled } from '../../services/aiService';
+} = require('discord.js');
+const { setChatAttachmentEnabled } = require('../../services/aiService');
 
 module.exports = {
   cooldown: 5,

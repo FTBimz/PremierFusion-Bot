@@ -1,15 +1,11 @@
-import {
-  SlashCommandBuilder,
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  Attachment,
-} from 'discord.js';
-import {
+import type { ChatInputCommandInteraction, Attachment } from 'discord.js';
+const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const {
   askGroqAI,
   fetchUrlContext,
   formatDiscordOutput,
   processAttachments,
-} from '../../services/aiService';
+} = require('../../services/aiService');
 
 function buildRejectEmbed(reason: string): EmbedBuilder {
   return new EmbedBuilder()

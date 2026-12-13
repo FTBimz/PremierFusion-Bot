@@ -1,10 +1,10 @@
-import {
+import type { ChatInputCommandInteraction } from 'discord.js';
+const {
   SlashCommandBuilder,
-  ChatInputCommandInteraction,
   EmbedBuilder,
   MessageFlags,
-} from 'discord.js';
-import { clearUserSession } from '../../services/aiService';
+} = require('discord.js');
+const { clearUserSession } = require('../../services/aiService');
 
 module.exports = {
   cooldown: 3,
