@@ -1,4 +1,4 @@
-import type { ChatInputCommandInteraction, Attachment } from 'discord.js';
+import type { ChatInputCommandInteraction, Attachment, EmbedBuilder as EmbedBuilderType } from 'discord.js';
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const {
   askGroqAI,
@@ -7,7 +7,7 @@ const {
   processAttachments,
 } = require('../../services/aiService');
 
-function buildRejectEmbed(reason: string): EmbedBuilder {
+function buildRejectEmbed(reason: string): EmbedBuilderType {
   return new EmbedBuilder()
     .setColor('#FF3366')
     .setTitle('<:red_tick:1552640233164771338> Access Denied')
@@ -24,6 +24,12 @@ module.exports = {
         .setName('prompt')
         .setDescription('Your question or links in any language')
         .setRequired(true)
+    )
+    .addBooleanOption((opt) =>
+      opt
+        .setName('web_search')
+        .setDescription('Enable real-time Web Search for specs, news, and current info (default: False)')
+        .setRequired(false)
     )
     .addAttachmentOption((opt) =>
       opt
@@ -46,6 +52,7 @@ module.exports = {
 
   async execute(interaction: ChatInputCommandInteraction) {
     const prompt = interaction.options.getString('prompt', true);
+    const webSearch = interaction.options.getBoolean('web_search') ?? false;
     const attachments = [
       interaction.options.getAttachment('attachment1'),
       interaction.options.getAttachment('attachment2'),
@@ -79,9 +86,9 @@ module.exports = {
       const finalPrompt =
         extraContexts.length > 0 ? `${prompt}\n\n${extraContexts.join('\n\n')}` : prompt;
 
-      const answer = await askGroqAI(interaction.user.id, finalPrompt, false);
-      const footer =
-        '\n\n*Tip: Mention or reply to me to chat with 15-minute memory (use `/reset` to clear).*';
+      const answer = await askGroqAI(interaction.user.id, finalPrompt, false, webSearch);
+      const modeBadge = webSearch ? '🌐 *Web Search enabled* • ' : '';
+      const footer = `\n\n${modeBadge}*Tip: Mention or reply to me to chat with 15-minute memory (use \`/reset\` to clear).*`;
       const content = formatDiscordOutput(answer, footer, 2000);
 
       await interaction.editReply({ content });

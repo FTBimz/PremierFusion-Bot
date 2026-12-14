@@ -57,15 +57,15 @@ module.exports = {
                 ].join('\n')
             },
             {
-                name: '<:giveaway:1570690237221572621> Fun & Interaction',
+                name: '<:ask:1546416728295219271> Fun & Interaction',
                 value: [
+                    '`/ask` - Ask AI a question or analyze files/links',
+                    '`@Mention` / `Reply` - Chat with AI & analyze links/files',
+                    '`/reset` - Clear your 15-minute AI conversation memory',
+                    '`/attachment` - Toggle AI attachment processing in chat',
                     '`/giveaway` - Giveaway management system',
                     '`/dice` - Roll a dice',
-                    '`/8ball` - Ask the Magic 8-Ball a question',
-                    '`/ask` - Ask AI a question or analyze files/links',
-                    '`/attachment` - Toggle AI attachment processing in chat',
-                    '`/reset` - Clear your 15-minute AI conversation memory',
-                    '`@Mention` / `Reply` - Chat with AI & analyze links/files'
+                    '`/8ball` - Ask the Magic 8-Ball a question'
                 ].join('\n')
             },
             {

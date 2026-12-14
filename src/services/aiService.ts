@@ -21,6 +21,8 @@ export interface DiscordAttachmentInput {
   contentType?: string | null;
 }
 
+export type WebSearchMode = boolean | 'auto';
+
 const sessions = new Map<string, UserSession>();
 const SESSION_TIMEOUT_MS = 15 * 60 * 1000;
 const TEMP_DIR = path.join(process.cwd(), 'temp_uploads');
@@ -44,15 +46,24 @@ const AUDIO_EXTS = ['.mp3'];
 const VIDEO_EXTS = ['.mp4', '.mkv', '.avi', '.mov', '.webm', '.flv', '.wmv', '.m4v'];
 
 let cachedGptModel: string | null = null;
+let cachedSearchModel: string | null = null;
 let cachedVisionModel: string | null | undefined = undefined;
 let cachedWhisperModel: string | null = null;
 
-const SYSTEM_PROMPT = [
+const BASE_SYSTEM_RULES = [
   'You are a helpful, friendly, and concise Discord AI assistant.',
   'Always reply in the exact same language the user uses (including English, Indonesian, or any other language).',
   'Whenever you provide code, commands, or JSON, ALWAYS wrap them inside standard Markdown fenced code blocks with the language identifier (e.g. ```js, ```ts, ```python, ```bash) so Discord renders the native copyable code box.',
   'STRICTLY FORBIDDEN: Never use Markdown tables or pipe characters (| --- |). Always format structured comparisons using compact bullet points with bold labels.',
   'Keep responses concise and strictly under 1500 characters so they never get truncated, never use HTML tags like <br>, and never repeat sentences or loop text.',
+];
+
+const SYSTEM_PROMPT_DEFAULT = BASE_SYSTEM_RULES.join(' ');
+
+const SYSTEM_PROMPT_WEB_SEARCH = [
+  ...BASE_SYSTEM_RULES,
+  'You have real-time web search enabled. Always verify current device specifications, prices, release dates, news, and live facts from your search results before answering, and never guess or fabricate technical specs.',
+  'STRICTLY FORBIDDEN: Never include raw URLs, source links, or citation brackets like 【1†L1-L5】 in your output so the message stays clean and well under Discord’s 2000-character limit.',
 ].join(' ');
 
 function readAttachmentSettings(): Record<string, string[]> {
@@ -169,9 +180,15 @@ export function formatDiscordOutput(
 }
 
 export async function getGroqModels(apiKey: string) {
-  if (cachedGptModel && cachedWhisperModel && cachedVisionModel !== undefined) {
+  if (
+    cachedGptModel &&
+    cachedSearchModel &&
+    cachedWhisperModel &&
+    cachedVisionModel !== undefined
+  ) {
     return {
       gptModel: cachedGptModel,
+      searchModel: cachedSearchModel,
       visionModel: cachedVisionModel,
       whisperModel: cachedWhisperModel,
     };
@@ -194,6 +211,18 @@ export async function getGroqModels(apiKey: string) {
     allModels.find((id) => id.includes('gpt')) ||
     'openai/gpt-oss-120b';
 
+  // Model yang mendukung browser_search atau compound web search bawaan Groq
+  const preferredSearch = [
+    'openai/gpt-oss-120b',
+    'openai/gpt-oss-20b',
+    'groq/compound',
+    'groq/compound-mini',
+    'compound-beta',
+    'compound-beta-mini',
+  ];
+  cachedSearchModel =
+    preferredSearch.find((id) => allModels.includes(id)) || cachedGptModel;
+
   const preferredVision = [
     'qwen/qwen3.8-27b',
     'meta-models/muse-spark-open',
@@ -211,9 +240,23 @@ export async function getGroqModels(apiKey: string) {
 
   return {
     gptModel: cachedGptModel,
+    searchModel: cachedSearchModel,
     visionModel: cachedVisionModel,
     whisperModel: cachedWhisperModel,
   };
+}
+
+export function shouldUseWebSearch(prompt: string, mode: WebSearchMode): boolean {
+  if (typeof mode === 'boolean') return mode;
+
+  // Trigger manual eksplisit lewat tag [search] atau !search
+  if (/(\[search\]|!search\b)/i.test(prompt)) return true;
+
+  // Deteksi otomatis untuk pertanyaan spesifikasi perangkat, harga, berita, atau info terkini
+  const searchKeywords =
+    /\b(spesifikasi|spek|specs|specification|specifications|harga|price|pricing|berita|news|terbaru|latest|rilis|release|rilisan|jadwal|schedule|skor|score|klasemen|standings|cuaca|weather|kurs|exchange rate|chipset|processor|prosesor|benchmark|antutu|geekbench|kamera|baterai|ram|rom|layar|display|refresh rate|versi terbaru|latest version|2025|2026|2027|hari ini|today|sekarang|current|currently)\b/i;
+
+  return searchKeywords.test(prompt);
 }
 
 export function validateAttachment(att: DiscordAttachmentInput): string | null {
@@ -553,45 +596,78 @@ export async function fetchUrlContext(url: string): Promise<string> {
 export async function askGroqAI(
   userId: string,
   prompt: string,
-  useMemory: boolean = true
+  useMemory: boolean = true,
+  webSearchMode: WebSearchMode = 'auto'
 ): Promise<string> {
   const apiKey = process.env.GROQ_API_KEY?.trim();
   if (!apiKey) {
     throw new Error('GROQ_API_KEY is missing in .env configuration.');
   }
 
-  const { gptModel } = await getGroqModels(apiKey);
+  const { gptModel, searchModel } = await getGroqModels(apiKey);
+  const enableWebSearch = shouldUseWebSearch(prompt, webSearchMode);
+  const cleanedPrompt = prompt.replace(/(\[search\]|!search\b)/gi, '').trim();
+
   const now = Date.now();
-  let messages: ChatMessage[] = [{ role: 'system', content: SYSTEM_PROMPT }];
+  const activeSystemPrompt = enableWebSearch ? SYSTEM_PROMPT_WEB_SEARCH : SYSTEM_PROMPT_DEFAULT;
+  let messages: ChatMessage[] = [{ role: 'system', content: activeSystemPrompt }];
 
   if (useMemory) {
     const existing = sessions.get(userId);
     if (existing && now - existing.lastActive < SESSION_TIMEOUT_MS) {
-      messages = [...existing.history];
+      messages = [{ role: 'system', content: activeSystemPrompt }, ...existing.history.slice(1)];
     }
   }
 
-  messages.push({ role: 'user', content: prompt });
+  messages.push({ role: 'user', content: cleanedPrompt });
 
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const selectedModel = enableWebSearch ? searchModel : gptModel;
+  const isCompoundModel = selectedModel.includes('compound');
+
+  const requestBody: Record<string, any> = {
+    model: selectedModel,
+    messages,
+    max_tokens: 1024,
+    temperature: enableWebSearch ? 0.4 : 0.7,
+    frequency_penalty: 0.4,
+    presence_penalty: 0.3,
+  };
+
+  // Aktifkan built-in browser_search Groq untuk model gpt-oss saat mode Web Search aktif
+  if (enableWebSearch && !isCompoundModel && selectedModel.includes('gpt-oss')) {
+    requestBody.tools = [{ type: 'browser_search' }];
+    requestBody.tool_choice = 'auto';
+  }
+
+  let response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      model: gptModel,
-      messages,
-      max_tokens: 1024,
-      temperature: 0.7,
-      frequency_penalty: 0.4,
-      presence_penalty: 0.3,
-    }),
+    body: JSON.stringify(requestBody),
   });
+
+  // Fallback otomatis ke model standar jika browser_search tidak didukung pada endpoint/tier tertentu
+  if (!response.ok && enableWebSearch && requestBody.tools) {
+    delete requestBody.tools;
+    delete requestBody.tool_choice;
+    requestBody.model = gptModel;
+
+    response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(requestBody),
+    });
+  }
 
   if (!response.ok) {
     const errBody = await response.text();
     cachedGptModel = null;
+    cachedSearchModel = null;
     throw new Error(`Groq API error (${response.status}): ${errBody}`);
   }
 
@@ -599,9 +675,14 @@ export async function askGroqAI(
     choices?: { message?: { content?: string } }[];
   };
 
-  const finalAnswer =
+  const rawAnswer =
     data.choices?.[0]?.message?.content?.trim() ||
     'Sorry, the AI did not return a response.';
+
+  const finalAnswer = rawAnswer
+    .replace(/\s*\u3010[^\u3011]*\u2020[^\u3011]*\u3011/g, '')
+    .replace(/\s*\[\d+\u2020[^\]]*\]/g, '')
+    .trim();
 
   if (useMemory) {
     messages.push({ role: 'assistant', content: finalAnswer });
