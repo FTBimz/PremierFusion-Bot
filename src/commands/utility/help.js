@@ -43,7 +43,8 @@ module.exports = {
                     '`/note` - Personal private notes',
                     '`/reaction` - Add an emoji reaction via Message ID',
                     '`/branding` - Configure server branding settings',
-                    '`/afk` - Set your AFK status and message'
+                    '`/afk` - Set your AFK status and message',
+                    '`/clone-bot` - Manage cloned bots'
                 ].join('\n')
             },
             {

@@ -1,14 +1,14 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const axios = require('axios');
 
-// Paste your custom emoji code here (e.g. '<:google_translate:134567890123456789>')
-const CUSTOM_EMOJI = '<:google_translate:134567890123456789>'; 
+// Paste your custom emoji code here (e.g. '<:translate:1582666813563600906>')
+const CUSTOM_EMOJI = '<:translate:1582666813563600906>'; 
 
 module.exports = {
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('translate')
-        .setDescription('Translate text using Google Translate')
+        .setDescription('Translate text directly in Discord')
         .addStringOption(opt => 
             opt.setName('text')
                .setDescription('Text to translate')
@@ -94,7 +94,7 @@ module.exports = {
         // NativeAuto-style Embed with Custom Application Emoji
         const embed = new EmbedBuilder()
             .setColor('#d8b8ff')
-            .setTitle(`<:google_translate:1570689232396361828> Google Translate`)
+            .setTitle(`<:translate:1582666813563600906> Translate`)
             .setDescription(
                 `**${detectedLang}:**\n${text}\n\n` +
                 `**${targetLang.toUpperCase()}:**\n${translatedText}`
