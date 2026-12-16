@@ -32,6 +32,10 @@
   - Interactive `/ask` command and natural `@Mention` / reply conversations with 15-minute session memory and `/reset` support.
   - Multi-format file attachment analysis (up to 8 MB) supporting **Images** (`PNG`, `JPG`, `WEBP`, `GIF` with `eng+ind` OCR), **Documents** (`PDF`, `DOCX`, `TXT`, `RTF`), **Spreadsheets** (`XLSX`, `XLS`, `CSV`, `TSV`), **Presentations** (`PPTX`), and **Audio** transcription (`MP3`).
   - Automatic webpage, YouTube metadata, and GIF link context extraction, plus `/attachment chat enable` and `/attachment chat disable` controls for server administrators.
+- **Multi-Bot Clone Manager (`/clone-bot`):**
+  - Host and manage up to 5 independent cloned bot instances per server directly from a unified setup panel.
+  - Full profile and presence customization including live status indicators (`online`, `idle`, `dnd`, `invisible`), custom activity states, bio sync, custom embed accent colors, and direct avatar/banner file uploads (`/clone-bot set`).
+  - Interactive multi-page slash command selector (`✅ Select All Commands` + `Save & Continue`), automatic application emoji copying, and brand name/color auto-transformation.
 - **Moderation:** Comprehensive management tools including `/ban`, `/unban`, `/kick`, `/mute`, `/unmute`, `/warn`, `/purge`, and role assignment with color-coded embeds.
 - **Utilities:** Announcements, custom messages, support ticketing panels, personal private notes, custom response triggers, and server branding management.
 - **Information:** Detailed member info, server statistics, server icons, role metadata, and avatar viewer.
