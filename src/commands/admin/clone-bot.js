@@ -21,6 +21,12 @@ const {
     syncCloneProfile
 } = require('../../utils/cloneManager');
 
+const MAX_IMAGE_SIZE = 4 * 1024 * 1024; // 4 MB
+
+function getBotDisplayName(bot) {
+    return bot?.nickname || bot?.username || 'Cloned Bot';
+}
+
 function formatStatusBadge(bot) {
     if (!activeClones.has(bot.id)) return '🔴 Offline (Disconnected)';
     const statusLabels = {
@@ -71,7 +77,7 @@ function formatBotItem(bot, idx, isInGuild) {
         : 'Default';
 
     return (
-        `**${idx + 1}. ${bot.nickname}** (${statusBadge})\n` +
+        `**${idx + 1}. ${getBotDisplayName(bot)}** (${statusBadge})\n` +
         `• **Bio:** ${bot.bio || '-'}\n` +
         `• **Activity:** ${formatActivityDisplay(bot)}\n` +
         `• **Active Commands:** ${formatDeployedCommandsDisplay(bot)}\n` +
@@ -206,13 +212,13 @@ module.exports = {
                 .addAttachmentOption((opt) =>
                     opt
                         .setName('avatar')
-                        .setDescription('Upload an Avatar image file (PNG/JPG/WEBP/GIF)')
+                        .setDescription('Upload an Avatar image file (PNG/JPG/WEBP/GIF, max 4 MB)')
                         .setRequired(false)
                 )
                 .addAttachmentOption((opt) =>
                     opt
                         .setName('banner')
-                        .setDescription('Upload a Banner image file (PNG/JPG/WEBP/GIF)')
+                        .setDescription('Upload a Banner image file (PNG/JPG/WEBP/GIF, max 4 MB)')
                         .setRequired(false)
                 )
                 .addStringOption((opt) =>
@@ -230,14 +236,14 @@ module.exports = {
         const focused = interaction.options.getFocused().toLowerCase();
         const clones = getClonesByGuild(interaction.guildId);
         const filtered = clones
-            .filter((b) => b.nickname.toLowerCase().includes(focused))
+            .filter((b) => getBotDisplayName(b).toLowerCase().includes(focused))
             .map((b) => {
                 const actLabel =
                     !b.activityType || b.activityType === 'None'
                         ? 'None'
                         : `${b.activityType}: ${b.activityText}`;
                 return {
-                    name: `${b.nickname} (${actLabel})`.slice(0, 100),
+                    name: `${getBotDisplayName(b)} (${actLabel})`.slice(0, 100),
                     value: b.id
                 };
             });
@@ -290,6 +296,11 @@ module.exports = {
                             content: '<:red_tick:1552640233164771338> The **Avatar** file must be a valid image.'
                         });
                     }
+                    if (avatarAttachment.size > MAX_IMAGE_SIZE) {
+                        return interaction.editReply({
+                            content: '<:red_tick:1552640233164771338> The **Avatar** file size must not exceed **4 MB**.'
+                        });
+                    }
                     allClones[targetIndex].avatarDataUri = await imageUrlToDataUri(avatarAttachment.url);
                     allClones[targetIndex].avatarUrl = avatarAttachment.url;
                 }
@@ -298,6 +309,11 @@ module.exports = {
                     if (!bannerAttachment.contentType?.startsWith('image/')) {
                         return interaction.editReply({
                             content: '<:red_tick:1552640233164771338> The **Banner** file must be a valid image.'
+                        });
+                    }
+                    if (bannerAttachment.size > MAX_IMAGE_SIZE) {
+                        return interaction.editReply({
+                            content: '<:red_tick:1552640233164771338> The **Banner** file size must not exceed **4 MB**.'
                         });
                     }
                     allClones[targetIndex].bannerDataUri = await imageUrlToDataUri(bannerAttachment.url);
@@ -316,7 +332,7 @@ module.exports = {
                 }
 
                 return interaction.editReply({
-                    content: `<:green_tick:1552640231239323668> Profile & Bio for **${allClones[targetIndex].nickname}** have been updated and synced to Discord!`
+                    content: `<:green_tick:1552640231239323668> Profile & Bio for **${getBotDisplayName(allClones[targetIndex])}** have been updated and synced to Discord!`
                 });
             } catch (err) {
                 return interaction.editReply({

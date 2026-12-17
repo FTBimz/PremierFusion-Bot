@@ -43,6 +43,10 @@ function getMainClient(client) {
     return client.mainClient || client;
 }
 
+function getDisplayName(botData) {
+    return botData?.nickname || botData?.username || 'Cloned Bot';
+}
+
 // Helper to build up to 2 Multi-Select Menus (handles up to 49 commands) + Save button
 function buildCommandChecklistRows(customIdPrefix, availableCommands, preselectedList = null) {
     const isAllSelected =
@@ -192,7 +196,7 @@ async function handleInteraction(interaction, client) {
                         value:
                             '• Click **Create a App** on the `/clone-bot setup` panel.\n' +
                             '• Choose the **Status Indicator** and **Activity Status** type.\n' +
-                            '• Check which slash commands you want to deploy on that bot (or keep **Select All Commands** checked), click **Save & Continue**, then enter the **Bot Token**, **Nickname**, **Bio**, and **Accent Color**.'
+                            '• Check which slash commands you want to deploy on that bot (or keep **Select All Commands** checked), click **Save & Continue**, then enter the **Bot Token**, optional **Nickname**, **Bio**, and **Accent Color**.'
                     },
                     {
                         name: '3️⃣ Edit Deploy Command Selection (🚀 Deploy Commands)',
@@ -203,7 +207,7 @@ async function handleInteraction(interaction, client) {
                     {
                         name: '4️⃣ Edit Profile, Refresh, & Set Avatar/Banner',
                         value:
-                            '• **✏️ Edit Bot:** Update status indicator, activity, nickname, bio, accent color, and command selection all at once.\n' +
+                            '• **✏️ Edit Bot:** Update status indicator, activity, nickname (optional), bio, accent color, and command selection all at once.\n' +
                             '• **🔄 Refresh:** Sync new application emojis, refresh active/inactive status in this server, reconnect disconnected bots, and re-apply profiles.\n' +
                             '• **`/clone-bot set`:** Upload custom **Avatar** or **Banner** image files directly from your device.'
                     }
@@ -267,7 +271,7 @@ async function handleInteraction(interaction, client) {
                             ? 'All commands active'
                             : `${b.deployedCommands.length} command(s) selected`;
                         return new StringSelectMenuOptionBuilder()
-                            .setLabel(b.nickname)
+                            .setLabel(getDisplayName(b).slice(0, 100))
                             .setDescription(totalActive)
                             .setValue(b.id)
                             .setEmoji('🚀');
@@ -348,7 +352,7 @@ async function handleInteraction(interaction, client) {
                                 ? 'Activity: None'
                                 : `${b.activityType}: ${b.activityText}`;
                         return new StringSelectMenuOptionBuilder()
-                            .setLabel(b.nickname)
+                            .setLabel(getDisplayName(b).slice(0, 100))
                             .setDescription(actDesc.slice(0, 100))
                             .setValue(b.id);
                     })
@@ -385,7 +389,7 @@ async function handleInteraction(interaction, client) {
                                 ? 'Activity: None'
                                 : `Activity: ${b.activityType} - ${b.activityText}`;
                         return new StringSelectMenuOptionBuilder()
-                            .setLabel(b.nickname)
+                            .setLabel(getDisplayName(b).slice(0, 100))
                             .setDescription(actDesc.slice(0, 100))
                             .setValue(b.id)
                             .setEmoji('🗑️');
@@ -432,6 +436,7 @@ async function handleInteraction(interaction, client) {
                 const mainClient = getMainClient(client);
                 const allAvailable = getAvailableCommandsList(mainClient);
                 const isAll = selectedCommands.includes('__ALL__');
+                const displayName = getDisplayName(allClones[idx]);
 
                 const statusLines = isAll
                     ? `• **All ${allAvailable.length} commands** from PremierFusion are enabled!`
@@ -446,7 +451,7 @@ async function handleInteraction(interaction, client) {
                 if (!activeClient || !activeClient.user) {
                     return interaction.editReply({
                         content:
-                            `⚠️ Command selection saved for **${allClones[idx].nickname}**, but the bot is currently offline. Click **🔄 Refresh** to start it.\n\n` +
+                            `⚠️ Command selection saved for **${displayName}**, but the bot is currently offline. Click **🔄 Refresh** to start it.\n\n` +
                             `${statusLines}`,
                         components: []
                     });
@@ -462,14 +467,14 @@ async function handleInteraction(interaction, client) {
 
                 if (!result.success) {
                     return interaction.editReply({
-                        content: `${emojis.red_tick} Failed to deploy commands for **${allClones[idx].nickname}**: \`${result.error}\``,
+                        content: `${emojis.red_tick} Failed to deploy commands for **${displayName}**: \`${result.error}\``,
                         components: []
                     });
                 }
 
                 return interaction.editReply({
                     content:
-                        `${emojis.green_tick} **Commands Successfully Deployed for ${allClones[idx].nickname} (${result.count} commands)!**\n\n` +
+                        `${emojis.green_tick} **Commands Successfully Deployed for ${displayName} (${result.count} commands)!**\n\n` +
                         `${statusLines}`,
                     components: []
                 });
@@ -501,11 +506,11 @@ async function handleInteraction(interaction, client) {
 
                 const nameInput = new TextInputBuilder()
                     .setCustomId('clone_nickname')
-                    .setLabel('Bot Name / Nickname (max 32 chars)')
-                    .setPlaceholder('PremierFusion Clone 1')
+                    .setLabel('Bot Nickname (Optional, max 32 chars)')
+                    .setPlaceholder('Leave empty to use Developer Portal username')
                     .setMaxLength(32)
                     .setStyle(TextInputStyle.Short)
-                    .setRequired(true);
+                    .setRequired(false);
 
                 const bioInput = new TextInputBuilder()
                     .setCustomId('clone_bio')
@@ -598,15 +603,16 @@ async function handleInteraction(interaction, client) {
 
                 const modal = new ModalBuilder()
                     .setCustomId(`modal_clone_edit:${botId}:${chosenStatus}:${chosenActivity}`)
-                    .setTitle(`Edit ${target.nickname}`.slice(0, 45));
+                    .setTitle(`Edit ${getDisplayName(target)}`.slice(0, 45));
 
                 const nameInput = new TextInputBuilder()
                     .setCustomId('edit_nickname')
-                    .setLabel('New Bot Nickname (max 32 chars)')
-                    .setValue(target.nickname)
+                    .setLabel('New Bot Nickname (Optional, max 32 chars)')
+                    .setPlaceholder('Leave empty to use Developer Portal username')
+                    .setValue(target.nickname || '')
                     .setMaxLength(32)
                     .setStyle(TextInputStyle.Short)
-                    .setRequired(true);
+                    .setRequired(false);
 
                 const bioInput = new TextInputBuilder()
                     .setCustomId('edit_bio')
@@ -785,12 +791,11 @@ async function handleInteraction(interaction, client) {
     if (interaction.isStringSelectMenu()) {
         const id = interaction.customId;
 
-        // Simpan pilihan sementara & otomatis lepas 'Select All' jika memilih command satuan (atau sebaliknya)
         if (id.endsWith(':page1') || id.endsWith(':page2')) {
             if (!isAdmin(interaction)) return rejectNoAdmin(interaction, emojis);
 
             const parts = id.split(':');
-            const page = parts.pop(); // 'page1' atau 'page2'
+            const page = parts.pop();
             const baseId = parts.join(':');
 
             let sessionKey = '';
@@ -830,10 +835,8 @@ async function handleInteraction(interaction, client) {
                     const hasAllNow = newValues.includes('__ALL__');
                     if (hasAllNow && newValues.length > 1) {
                         if (hadAllBefore) {
-                            // User baru saja mencentang command satuan -> otomatis lepas '__ALL__'
                             newValues = newValues.filter((v) => v !== '__ALL__');
                         } else {
-                            // User baru saja mencentang '__ALL__' -> otomatis lepas semua satuan
                             newValues = ['__ALL__'];
                             current.page2 = [];
                         }
@@ -841,7 +844,6 @@ async function handleInteraction(interaction, client) {
                     current.page1 = newValues;
                 } else if (page === 'page2') {
                     current.page2 = newValues;
-                    // Jika memilih command di Page 2, otomatis lepas '__ALL__' di Page 1
                     if (newValues.length > 0 && hadAllBefore) {
                         current.page1 = prevPage1.filter((v) => v !== '__ALL__');
                     }
@@ -891,7 +893,7 @@ async function handleInteraction(interaction, client) {
 
             return interaction.update({
                 content:
-                    `🚀 **Select Slash Commands for ${target.nickname} (${availableCommands.length} total commands):**\n` +
+                    `🚀 **Select Slash Commands for ${getDisplayName(target)} (${availableCommands.length} total commands):**\n` +
                     `• Keep **✅ Select All Commands** checked to deploy **everything**, OR uncheck it and pick specific commands from Page 1 / Page 2.\n` +
                     `• Click **✅ Save & Continue** when finished.`,
                 components: rows
@@ -1039,7 +1041,7 @@ async function handleInteraction(interaction, client) {
 
             return interaction.update({
                 content:
-                    `🚀 **Edit Step 3/4:** Adjust **Slash Commands** for **${target.nickname}** (${availableCommands.length} total commands):\n` +
+                    `🚀 **Edit Step 3/4:** Adjust **Slash Commands** for **${getDisplayName(target)}** (${availableCommands.length} total commands):\n` +
                     '• Modify Page 1 / Page 2 if needed, then click **✅ Save & Continue** to edit profile details.',
                 components: rows
             });
@@ -1067,7 +1069,7 @@ async function handleInteraction(interaction, client) {
             const remainingInGuild = updatedAll.filter((b) => b.guildId === interaction.guildId).length;
 
             return interaction.update({
-                content: `🗑️ Bot **${targetBot.nickname}** has been deleted and shut down. (Remaining in this server: \`${remainingInGuild}/${MAX_CLONES} Bots\`)`,
+                content: `🗑️ Bot **${getDisplayName(targetBot)}** has been deleted and shut down. (Remaining in this server: \`${remainingInGuild}/${MAX_CLONES} Bots\`)`,
                 components: []
             });
         }
@@ -1088,7 +1090,7 @@ async function handleInteraction(interaction, client) {
             client.pendingCloneSetup?.delete(interaction.user.id);
 
             const token = interaction.fields.getTextInputValue('clone_token').trim();
-            const nickname = interaction.fields.getTextInputValue('clone_nickname').trim();
+            const nickname = interaction.fields.getTextInputValue('clone_nickname').trim() || null;
             let accentColor = interaction.fields.getTextInputValue('clone_accent_color').trim() || DEFAULT_ACCENT_COLOR;
             if (!accentColor.startsWith('#')) accentColor = `#${accentColor}`;
 
@@ -1138,6 +1140,7 @@ async function handleInteraction(interaction, client) {
                 guildId: interaction.guildId,
                 token,
                 nickname,
+                username: '',
                 bio,
                 status: chosenStatus || 'online',
                 activityType: chosenActivity,
@@ -1150,7 +1153,8 @@ async function handleInteraction(interaction, client) {
             };
 
             try {
-                await startCloneInstance(newBot, mainClient, interaction.guildId);
+                const cloneClient = await startCloneInstance(newBot, mainClient, interaction.guildId);
+                newBot.username = cloneClient?.user?.username || '';
 
                 const allClones = loadClones();
                 allClones.push(newBot);
@@ -1174,10 +1178,14 @@ async function handleInteraction(interaction, client) {
                     ? '_No commands selected_'
                     : finalCommands.map((c) => `\`/${c}\``).join(', ');
 
+                const displayNick = newBot.nickname
+                    ? newBot.nickname
+                    : `${newBot.username || 'Default Username'} *(Default)*`;
+
                 return interaction.editReply({
                     content:
                         `${emojis.green_tick} **Cloned Bot Successfully Created & Active!**\n` +
-                        `• **Nickname:** ${newBot.nickname}\n` +
+                        `• **Nickname:** ${displayNick}\n` +
                         `• **Indicator:** ${statusTextMap[newBot.status] || '🟢 Online'}\n` +
                         `• **Deployed Commands:** ${cmdSummary}\n` +
                         `• **Bio:** ${newBot.bio || '-'}\n` +
@@ -1200,7 +1208,7 @@ async function handleInteraction(interaction, client) {
             const selectedCommands = client.pendingCloneEdit?.get(interaction.user.id);
             client.pendingCloneEdit?.delete(interaction.user.id);
 
-            const nickname = interaction.fields.getTextInputValue('edit_nickname').trim();
+            const nickname = interaction.fields.getTextInputValue('edit_nickname').trim() || null;
             const bio = interaction.fields.getTextInputValue('edit_bio').trim();
             let accentColor = interaction.fields.getTextInputValue('edit_accent_color').trim() || DEFAULT_ACCENT_COLOR;
             if (!accentColor.startsWith('#')) accentColor = `#${accentColor}`;
@@ -1245,9 +1253,13 @@ async function handleInteraction(interaction, client) {
                 ? selectedCommands
                 : allClones[idx].deployedCommands;
 
+            const activeClient = activeClones.get(botId);
+            const mainClient = getMainClient(client);
+
             allClones[idx] = {
                 ...allClones[idx],
                 nickname,
+                username: activeClient?.user?.username || allClones[idx].username || '',
                 bio,
                 status: chosenStatus || 'online',
                 activityType: chosenActivity,
@@ -1257,9 +1269,6 @@ async function handleInteraction(interaction, client) {
                 accentColor: accentColor.toUpperCase()
             };
             saveClones(allClones);
-
-            const activeClient = activeClones.get(botId);
-            const mainClient = getMainClient(client);
 
             if (activeClient && activeClient.user) {
                 activeClient.cloneConfig = allClones[idx];
@@ -1274,8 +1283,10 @@ async function handleInteraction(interaction, client) {
                 await startCloneInstance(allClones[idx], mainClient, interaction.guildId).catch(() => {});
             }
 
+            const displayName = getDisplayName(allClones[idx]);
+
             return interaction.editReply({
-                content: `${emojis.green_tick} Profile, Indicator, Activity, and **Deploy Commands** selection for **${nickname}** have been updated & applied! Click **🔄 Refresh** on the panel to see the changes.`
+                content: `${emojis.green_tick} Profile, Indicator, Activity, and **Deploy Commands** selection for **${displayName}** have been updated & applied! Click **🔄 Refresh** on the panel to see the changes.`
             });
         }
     }
