@@ -1,7 +1,7 @@
 <div align="center">
 
   <!-- Ganti URL gambar di bawah ini dengan link direct logo PremierFusion (misalnya link avatar Discord atau file di repo GitHub) -->
-  <img src="https://github.com/user-attachments/assets/1c0d11b9-cdde-4d92-9418-b48f674c5c65" alt="PremierFusion Logo" width="140" height="140" />
+  <img src="https://github.com/user-attachments/assets/19e3339c-8a2f-47a2-9dc5-c16ada6f8b6a" alt="PremierFusion Logo" width="140" height="140" />
 
   <h1>PremierFusion Bot</h1>
 
@@ -11,7 +11,7 @@
 
   <!-- Version & Action Badges -->
   <p>
-    <img src="https://img.shields.io/badge/Version-v4.0.5-5865F2?style=flat&logo=github&logoColor=white" height="28" alt="Bot Version v4.0.5" />
+    <img src="https://img.shields.io/badge/Version-v4.1.0-5865F2?style=flat&logo=github&logoColor=white" height="28" alt="Bot Version v4.1.0" />
     <img src="https://img.shields.io/badge/Discord.js-v14-5865F2?style=flat&logo=discord&logoColor=white" height="28" alt="Discord.js v14" />
     <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat&logo=typescript&logoColor=white" height="28" alt="TypeScript" />
   </p>
