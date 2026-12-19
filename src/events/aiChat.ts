@@ -80,6 +80,13 @@ module.exports = {
       const urlMatches = rawPrompt.match(/https?:\/\/[^\s<>()]+/gi) || [];
       const extraContexts: string[] = [];
 
+      // Sertakan ringkasan teks pesan yang di-reply agar konteks tidak terputus
+      if (repliedMsg && repliedMsg.content?.trim()) {
+        const replyAuthor = isReplyToBot ? 'Bot (previous reply)' : repliedMsg.author.username;
+        const snippet = repliedMsg.content.trim().slice(0, 800);
+        extraContexts.push(`[Replied Message from ${replyAuthor}]:\n${snippet}`);
+      }
+
       for (const link of urlMatches.slice(0, 3)) {
         extraContexts.push(await fetchUrlContext(link));
       }
@@ -98,13 +105,19 @@ module.exports = {
         }
       }
 
+      const forceWebSearch = /([search]|!search\b)/i.test(rawPrompt);
       const basePrompt = rawPrompt || 'Analyze the attached file(s) or image(s).';
       const finalPrompt =
         extraContexts.length > 0
           ? `${basePrompt}\n\n${extraContexts.join('\n\n')}`
           : basePrompt;
 
-      const replyText = await askGroqAI(message.author.id, finalPrompt, true);
+      const replyText = await askGroqAI(
+        message.author.id,
+        finalPrompt,
+        true,
+        forceWebSearch ? true : 'auto'
+      );
       const output = formatDiscordOutput(replyText, '', 2000);
 
       await message.reply(output);

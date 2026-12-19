@@ -63,6 +63,7 @@ const SYSTEM_PROMPT_DEFAULT = BASE_SYSTEM_RULES.join(' ');
 const SYSTEM_PROMPT_WEB_SEARCH = [
   ...BASE_SYSTEM_RULES,
   'You have real-time web search enabled. Always verify current device specifications, prices, release dates, news, and live facts from your search results before answering, and never guess or fabricate technical specs.',
+  'Be careful to distinguish between 4G and 5G variants, or regional models (e.g., Indonesia vs Global/China).',
   'STRICTLY FORBIDDEN: Never include raw URLs, source links, or citation brackets like 【1†L1-L5】 in your output so the message stays clean and well under Discord’s 2000-character limit.',
 ].join(' ');
 
@@ -211,14 +212,14 @@ export async function getGroqModels(apiKey: string) {
     allModels.find((id) => id.includes('gpt')) ||
     'openai/gpt-oss-120b';
 
-  // Model yang mendukung browser_search atau compound web search bawaan Groq
+  // Prioritaskan model compound jika tersedia karena web search-nya bawaan otomatis
   const preferredSearch = [
-    'openai/gpt-oss-120b',
-    'openai/gpt-oss-20b',
     'groq/compound',
     'groq/compound-mini',
     'compound-beta',
     'compound-beta-mini',
+    'openai/gpt-oss-120b',
+    'openai/gpt-oss-20b',
   ];
   cachedSearchModel =
     preferredSearch.find((id) => allModels.includes(id)) || cachedGptModel;
@@ -252,9 +253,9 @@ export function shouldUseWebSearch(prompt: string, mode: WebSearchMode): boolean
   // Trigger manual eksplisit lewat tag [search] atau !search
   if (/(\[search\]|!search\b)/i.test(prompt)) return true;
 
-  // Deteksi otomatis untuk pertanyaan spesifikasi perangkat, harga, berita, atau info terkini
+  // Deteksi otomatis khusus untuk info yang butuh data web (tanpa kata umum seperti "hari ini")
   const searchKeywords =
-    /\b(spesifikasi|spek|specs|specification|specifications|harga|price|pricing|berita|news|terbaru|latest|rilis|release|rilisan|jadwal|schedule|skor|score|klasemen|standings|cuaca|weather|kurs|exchange rate|chipset|processor|prosesor|benchmark|antutu|geekbench|kamera|baterai|ram|rom|layar|display|refresh rate|versi terbaru|latest version|2025|2026|2027|hari ini|today|sekarang|current|currently)\b/i;
+    /\b(spesifikasi|spek|specs|specification|specifications|harga|price|pricing|berita|news|terbaru|latest|rilis|release|rilisan|jadwal|schedule|skor|score|klasemen|standings|cuaca|weather|kurs|exchange rate|chipset|processor|prosesor|benchmark|antutu|geekbench|kamera|baterai|ram|rom|layar|display|refresh rate|versi terbaru|latest version|2025|2026|2027)\b/i;
 
   return searchKeywords.test(prompt);
 }
@@ -615,7 +616,12 @@ export async function askGroqAI(
   if (useMemory) {
     const existing = sessions.get(userId);
     if (existing && now - existing.lastActive < SESSION_TIMEOUT_MS) {
-      messages = [{ role: 'system', content: activeSystemPrompt }, ...existing.history.slice(1)];
+      // Ambil maksimal 6 pesan terakhir saja agar hemat token TPM Groq
+      const recentHistory = existing.history.slice(1).slice(-6).map((msg) => ({
+        ...msg,
+        content: msg.content.length > 600 ? msg.content.slice(0, 600) + '...' : msg.content,
+      }));
+      messages = [{ role: 'system', content: activeSystemPrompt }, ...recentHistory];
     }
   }
 
@@ -627,48 +633,63 @@ export async function askGroqAI(
   const requestBody: Record<string, any> = {
     model: selectedModel,
     messages,
-    max_tokens: 1024,
-    temperature: enableWebSearch ? 0.4 : 0.7,
+    max_tokens: 900,
+    temperature: enableWebSearch ? 0.1 : 0.7,
     frequency_penalty: 0.4,
     presence_penalty: 0.3,
   };
 
-  // Aktifkan built-in browser_search Groq untuk model gpt-oss saat mode Web Search aktif
+  // Hanya paksa tool_choice: 'required' jika user sengaja mengetik [search] / !search
   if (enableWebSearch && !isCompoundModel && selectedModel.includes('gpt-oss')) {
     requestBody.tools = [{ type: 'browser_search' }];
     requestBody.tool_choice = 'auto';
   }
 
-  let response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(requestBody),
-  });
-
-  // Fallback otomatis ke model standar jika browser_search tidak didukung pada endpoint/tier tertentu
-  if (!response.ok && enableWebSearch && requestBody.tools) {
-    delete requestBody.tools;
-    delete requestBody.tool_choice;
-    requestBody.model = gptModel;
-
-    response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const callGroq = async (body: Record<string, any>) => {
+    return fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(requestBody),
+      body: JSON.stringify(body),
     });
-  }
+  };
 
+  let response = await callGroq(requestBody);
+
+  // Fallback jika browser_search gagal (400) atau kena rate limit (429)
   if (!response.ok) {
-    const errBody = await response.text();
-    cachedGptModel = null;
-    cachedSearchModel = null;
-    throw new Error(`Groq API error (${response.status}): ${errBody}`);
+    const status = response.status;
+    const errText = await response.text().catch(() => '');
+
+    if (status === 429) {
+      // Jika 120b kena limit TPM, coba lempar ke model 20b tanpa web search
+      const lighterModel = 'openai/gpt-oss-20b';
+      const fallbackBody: Record<string, any> = {
+        model: lighterModel,
+        messages: [{ role: 'system', content: SYSTEM_PROMPT_DEFAULT }, ...messages.slice(1)],
+        max_tokens: 800,
+        temperature: 0.5,
+      };
+      console.warn(`[RateLimit 429] ${selectedModel} penuh, mencoba fallback ke ${lighterModel}...`);
+      response = await callGroq(fallbackBody);
+
+      if (!response.ok) {
+        return '⏳ Kuota kecepatan AI (rate limit) sedang penuh sesaat. Tunggu sekitar **20–30 detik** atau ketik `/reset` lalu coba lagi ya!';
+      }
+    } else if (enableWebSearch && requestBody.tools) {
+      console.warn(`[WebSearch Fallback] ${selectedModel} gagal (${status}): ${errText}`);
+      delete requestBody.tools;
+      delete requestBody.tool_choice;
+      requestBody.model = gptModel;
+      requestBody.messages = [{ role: 'system', content: SYSTEM_PROMPT_DEFAULT }, ...messages.slice(1)];
+      response = await callGroq(requestBody);
+    } else {
+      cachedGptModel = null;
+      cachedSearchModel = null;
+      throw new Error(`Groq API error (${status}): ${errText}`);
+    }
   }
 
   const data = (await response.json()) as {
@@ -686,15 +707,12 @@ export async function askGroqAI(
 
   if (useMemory) {
     messages.push({ role: 'assistant', content: finalAnswer });
-    if (messages.length > 21) {
-      messages = [messages[0], ...messages.slice(-20)];
+    // Simpan maksimal 6 pesan terakhir (+ 1 system prompt = 7)
+    if (messages.length > 7) {
+      messages = [messages[0], ...messages.slice(-6)];
     }
     sessions.set(userId, { history: messages, lastActive: now });
   }
 
   return finalAnswer;
-}
-
-export function clearUserSession(userId: string): boolean {
-  return sessions.delete(userId);
 }
