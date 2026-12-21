@@ -20,7 +20,10 @@ module.exports = {
     if (message.author.bot || !message.client.user) return;
 
     const botId = message.client.user.id;
-    const isMentioned = message.mentions.has(botId);
+    const isMentioned = message.mentions.has(botId, {
+   ignoreEveryone: true,
+   ignoreRoles: true,
+ });
 
     let repliedMsg: Message | null = null;
     let isReplyToBot = false;

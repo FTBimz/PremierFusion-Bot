@@ -469,6 +469,27 @@ async function bootAllClones(mainClient) {
     }
 }
 
+let autoRefreshInterval = null;
+
+function startCloneAutoRefresh(mainClient, intervalMs = 60_000) {
+    if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+
+    autoRefreshInterval = setInterval(async () => {
+        const clones = loadClones();
+        for (const botData of clones) {
+            const client = activeClones.get(botData.id);
+            if (!client || !client.isReady()) {
+                console.warn(`🔄 [Auto-Refresh] "${getBotDisplayName(botData)}" tidak aktif, mencoba menghidupkan ulang...`);
+                try {
+                    await startCloneInstance(botData, mainClient, botData.guildId || null);
+                } catch (err) {
+                    console.error(`❌ [Auto-Refresh Failed] "${getBotDisplayName(botData)}":`, err.message);
+                }
+            }
+        }
+    }, intervalMs);
+}
+
 module.exports = {
     MAX_CLONES,
     DEFAULT_ACCENT_COLOR,
@@ -487,5 +508,6 @@ module.exports = {
     attachCloneAutoTransform,
     startCloneInstance,
     stopCloneInstance,
-    bootAllClones
+    bootAllClones,
+    startCloneAutoRefresh
 };
